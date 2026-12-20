@@ -1,85 +1,32 @@
-# OpenVTX
+# OpenVTX TX5823 – 30.5×30.5
 
-[![Status](https://img.shields.io/endpoint?url=https://opendrone.be/api/status/OpenVTX.json)](https://github.com/OpenDrone-hw/.github/blob/main/CONTRIBUTING.md#the-life-of-a-project)
+A cheaper variant of OpenVTX: a KiCad 10 rebuild of the open-source OpenVTX TX5823 analog 5.8 GHz VTX, laid out as a 30.5 × 30.5 mm (M3) stack board for 5" quads. Runs [OpenVTx](https://github.com/OpenVTx/OpenVTx) firmware.
 
-> **Branch `TX5823-30x30`: a cheaper, simpler build.** Instead of placing the RTC6705 synthesizer and SKY85743 PA as bare chips, this branch uses an off-the-shelf **TX5823 module** (about $15 on AliExpress, built around the same RTC6705 with a PA in a shielded can) and adds only the parts around it: power (buck + LDO), a GD32 MCU running [OpenVTx](https://github.com/OpenVTx/OpenVTx), JST GH connector, MMCX, button, LEDs and a buzzer. No OSD. The whole design is in [`TX5823-30x30/`](TX5823-30x30/). Everything below this note describes the main-branch design.
+**Status:** designed and audited, **not built or tested yet.**
 
-Open-source 5.8GHz analog video transmitter with software-defined OSD, based on [OpenOSD-X](https://github.com/OpenOSD-X) firmware.
+![Board render](docs/images/board.png)
 
-Early stage: parts are selected and project-local libraries are in place. Schematic and layout are not started yet. The full design reference lives in [hardware/DESIGN.md](hardware/DESIGN.md); third-party datasheets and the OpenOSD-X reference schematic are linked from its Reference Documents section.
+| | |
+|---|---|
+| Input | 6.7–28 V. Use the FC's 9–12 V pad |
+| RF module | TX5823, 11-pin, 200 mW, 3.5–5 V version |
+| MCU | GD32F130G8U6 (OpenVTx `Generic_GD32F130`) |
+| Control | MSP / SmartAudio / Tramp on one wire (JST GH 6-pin) |
+| Antenna | MMCX |
+| Extras | Button, 3 status LEDs, buzzer (firmware not written yet) |
+| PCB | 4 layers, 1.6 mm |
 
-## Design intent
+## Folders
+- `hardware/` – KiCad project (schematic, PCB, libraries)
+- `fab/` – Gerbers, BOM, interactive BOM
+- `firmware/` – how to flash and what's missing
+- `docs/` – design log and audit
 
-None of this is in a schematic yet. It is what the design reference in [hardware/DESIGN.md](hardware/DESIGN.md) specifies.
-
-### RF
-- RTC6705 5.8GHz FM synthesizer: 40+ channels (A/B/E/F/R bands)
-- SKY85743-21 FEM: PA with integrated power detector, ~500mW CW output
-- IPEX/u.FL antenna connector
-
-### OSD
-- Software-defined analog OSD via STM32G4 OPAMP/DAC/DMA, no MAX7456 needed
-- SD (30x13/16) and HD (45x26/32) character modes
-- NTSC/PAL auto-detection
-
-### MCU
-- STM32G431KBU6: ARM Cortex-M4F @ 170MHz, QFN-32
-- MSP DisplayPort protocol (Betaflight native)
-- SmartAudio V2.1 fallback for legacy FCs
-
-### Power
-- 2S-6S direct input (7-36V) via LMR51420 buck to 5V
-- 5V regulated output for camera
-- 3.3V LDO (TLV757, low-noise) for MCU and RF synth
-- Reverse polarity protection
-- TVS input transient protection
-
-### Safety
-- NTC thermistor on PA for thermal auto-throttle
-- Boot-to-pit-mode
-- VPD closed-loop power control with logarithmic detector
-
-## Repository structure
-
-```
-OpenVTX/
-├── README.md
-├── hardware/
-│   ├── DESIGN.md           ← Full design document (BOM, pinouts, RF chain, PCB specs)
-│   ├── OpenVTX.kicad_pro
-│   ├── lib.kicad_sym       ← 14 symbols (project-local)
-│   ├── lib.pretty/         ← 14 footprints (project-local)
-│   ├── lib.3dshapes/       ← 3D models
-│   └── tools/              ← Python scripts
-├── reference/
-│   └── datasheets/         ← SKY85743-21 pinout extraction
-└── research/               ← RTC6705 replacement study
-```
-
-## Intended interface
-
-| Pad/Connector | Function |
-|---------------|----------|
-| +BATT / GND | Battery input (2-6S) |
-| 5V / GND | 5V output for camera |
-| VIN / GND | Video input (CVBS) |
-| TX / RX | UART to FC (MSP DisplayPort) |
-| SA | SmartAudio (single-wire fallback) |
-| IPEX | Antenna (5.8GHz via pigtail) |
-| BTN | Channel/power cycle button |
-| LED | WS2812 status indicator |
-| SWD | Debug test points (SWDIO, SWCLK, NRST) |
-
-## Key ICs
-
-| IC | Part | LCSC | Package |
-|----|------|------|---------|
-| MCU | STM32G431KBU6 | C529358 | QFN-32 5x5mm |
-| RF Synth | RTC6705 | C913074 | QFN-40 6x6mm |
-| FEM | SKY85743-21 | C5348950 | LGA-24 3x5mm |
-| Buck | LMR51420YDDCR | C5383002 | SOT-23-6 |
-| LDO | TLV75733PDRVR | C2868428 | WSON-6 2x2mm |
+## How it differs from main
+Main places the RTC6705 synthesizer, SKY85743 PA and STM32G4 OSD as bare parts. This board buys the RF section as one TX5823 module (RTC6705 + PA in a shielded can) and only adds the parts around it. No OSD, fixed ≈200 mW.
 
 ## License
+CERN-OHL-S-2.0 (see LICENSE), same as the upstream OpenVTX repo. The original OSHWHub TX5823 board states no license.
 
-Licensed under [CERN-OHL-S-2.0](https://ohwr.org/cern_ohl_s_v2.txt).
+## Credits
+Based on "OpenVTX TX5823 5.8G image transmission" ([EEWorld / OSHWHub](https://en.eeworld.com.cn/Reference_Designs/detail/77731)) and the [OpenVTx](https://github.com/OpenVTx/OpenVTx) firmware project.
