@@ -1,0 +1,29 @@
+# OpenVTX TX5823 – 30.5×30.5
+
+A cheaper variant of OpenVTX: a KiCad 10 rebuild of the open-source OpenVTX TX5823 analog 5.8 GHz VTX, laid out as a 30.5 × 30.5 mm (M3) stack board for 5" quads. Runs [OpenVTx](https://github.com/OpenVTx/OpenVTx) firmware.
+
+**Status:** designed and audited, **not built or tested yet.**
+
+![Board render](docs/images/board.png)
+
+| | |
+|---|---|
+| Input | 6.7–28 V. Use the FC's 9–12 V pad |
+| RF module | TX5823, 11-pin, 200 mW, 3.5–5 V version |
+| MCU | GD32F130G8U6 (OpenVTx `Generic_GD32F130`) |
+| Control | MSP / SmartAudio / Tramp on one wire (JST GH 6-pin) |
+| Antenna | MMCX |
+| Extras | Button, 3 status LEDs, buzzer (firmware not written yet) |
+| PCB | 4 layers, 1.6 mm |
+
+## Folders
+- `hardware/` – KiCad project (schematic, PCB, libraries)
+- `fab/` – Gerbers, BOM, interactive BOM
+- `firmware/` – how to flash and what's missing
+- `docs/` – design log and audit
+
+## How it differs from main
+Main places the RTC6705 synthesizer, SKY85743 PA and STM32G4 OSD as bare parts. This board buys the RF section as one TX5823 module (RTC6705 + PA in a shielded can) and only adds the parts around it. No OSD, fixed ≈200 mW.
+
+## Credits
+Based on "OpenVTX TX5823 5.8G image transmission" ([EEWorld / OSHWHub](https://en.eeworld.com.cn/Reference_Designs/detail/77731)) and the [OpenVTx](https://github.com/OpenVTx/OpenVTx) firmware project.

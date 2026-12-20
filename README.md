@@ -2,6 +2,8 @@
 
 [![Status](https://img.shields.io/endpoint?url=https://opendrone.be/api/status/OpenVTX.json)](https://github.com/OpenDrone-hw/.github/blob/main/CONTRIBUTING.md#the-life-of-a-project)
 
+> **Branch `TX5823-30x30`: a cheaper, simpler build.** Instead of placing the RTC6705 synthesizer and SKY85743 PA as bare chips, this branch uses an off-the-shelf **TX5823 module** (about $15 on AliExpress, built around the same RTC6705 with a PA in a shielded can) and adds only the parts around it: power (buck + LDO), a GD32 MCU running [OpenVTx](https://github.com/OpenVTx/OpenVTx), JST GH connector, MMCX, button, LEDs and a buzzer. No OSD. The whole design is in [`TX5823-30x30/`](TX5823-30x30/). Everything below this note describes the main-branch design.
+
 Open-source 5.8GHz analog video transmitter with software-defined OSD, based on [OpenOSD-X](https://github.com/OpenOSD-X) firmware.
 
 Early stage: parts are selected and project-local libraries are in place. Schematic and layout are not started yet. The full design reference lives in [hardware/DESIGN.md](hardware/DESIGN.md); third-party datasheets and the OpenOSD-X reference schematic are linked from its Reference Documents section.
